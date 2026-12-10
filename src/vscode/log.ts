@@ -1,20 +1,15 @@
-
 import * as vscode from 'vscode';
-
 
 export class Log {
     private readonly channel: vscode.OutputChannel;
 
     constructor() {
         this.channel = vscode.window.createOutputChannel('Better Commit Message');
-
     }
 
-
-   info(message: string): void {
+    info(message: string): void {
         this.channel.appendLine(`[${new Date().toISOString()}] ${message}`);
-
-     }
+    }
 
     error(message: string, detail?: string): void {
         this.info(`ERROR ${message}${detail !== undefined ? ` — ${detail}` : ''}`);
@@ -24,9 +19,7 @@ export class Log {
         this.channel.show(true);
     }
 
-     dispose(): void {
-
+    dispose(): void {
         this.channel.dispose();
     }
 }
-
