@@ -1,7 +1,7 @@
-import { randomBytes } from 'node:crypto'; 
-  import { COMMIT_TYPE_LABELS, COMMIT_TYPES,type CommitType } from '../types';
+import { randomBytes } from 'node:crypto';
+import { COMMIT_TYPE_LABELS, COMMIT_TYPES, type CommitType } from '../types';
 import { errorHelp } from './errorHelp';
-import type { ErrorState, PanelFile, PanelState, ReadyState } from './protocol';  
+import type { ErrorState, PanelFile, PanelState, ReadyState } from './protocol';
 
 
 export function escapeHtml(value: string): string {
@@ -11,18 +11,18 @@ export function escapeHtml(value: string): string {
 
 const MAX_LISTED_FILES = 40;
 
-  const STATUS_BADGE: Record<string, { letter: string; label: string }> = {
+const STATUS_BADGE: Record<string, { letter: string; label: string }> = {
 
     added: { letter: 'A', label: 'Added' },
 
-    modified: { letter: 'M',label: 'Modified' },
+    modified: { letter: 'M', label: 'Modified' },
     deleted: { letter: 'D', label: 'Deleted' },
 
-     renamed: { letter: 'R', label: 'Renamed' },  
+     renamed: { letter: 'R', label: 'Renamed' },
    copied: { letter: 'C', label: 'Copied' },
-   typechange: { letter: 'T', label: 'Type changed' }, 
-    unmerged: { letter: 'U', label: 'Unmerged' },  
-     unknown: { letter: '?',label: 'Unknown' }
+   typechange: { letter: 'T', label: 'Type changed' },
+    unmerged: { letter: 'U', label: 'Unmerged' },
+     unknown: { letter: '?', label: 'Unknown' }
 };
 
 const STYLE=`
@@ -106,20 +106,20 @@ const ERROR_SCRIPT=`
 })();
 `;
 
-function chips(state: ReadyState): string {  
+function chips(state: ReadyState): string {
 
-    return COMMIT_TYPES.map((type: CommitType) => {  
+    return COMMIT_TYPES.map((type: CommitType) => {
         const isSuggested = type === state.type;
         const isAlt = state.alternatives.includes(type);
         const cls = ['chip', isSuggested ? 'on' : '', isAlt ? 'alt' : ''].filter(Boolean).join(' ');
         return `<button type="button" class="${cls}" data-type="${type}" title="${escapeHtml(COMMIT_TYPE_LABELS[type])}">${type}${isSuggested ? '<span class="star">★</span>' : ''}</button>`;
     }).join('');
 
-} 
+}
 
 function confidenceBar(confidence: number): string {
-    const pct=Math.round(confidence * 100); 
-    const cls = pct >= 65 ? '' : pct >= 40 ? ' mid':' low';
+    const pct = Math.round(confidence * 100);
+    const cls = pct >= 65 ? '' : pct >= 40 ? ' mid' : ' low';
    return `<div class="conf"><span>Confidence</span><span class="bar${cls}"><i style="width:${pct}%"></i></span><span>${pct}%</span></div>`;
 
 }
@@ -128,21 +128,21 @@ function confidenceBar(confidence: number): string {
 function fileRow(file: PanelFile): string {
 
     const badge = STATUS_BADGE[file.status] ?? STATUS_BADGE.unknown;
-    const name = file.status === 'renamed' && file.oldPath !== undefined ? `${file.oldPath} → ${file.path}`:file.path;
+    const name = file.status === 'renamed' && file.oldPath !== undefined ? `${file.oldPath} → ${file.path}` : file.path;
     const stats = file.binary ? '<span>binary</span>' : `<span class="add">+${file.additions}</span> <span class="del">-${file.deletions}</span>`;
     return `<tr><td><span class="badge b-${file.status}" title="${badge?.label ?? ''}">${badge?.letter ?? '?'}</span></td><td class="p">${escapeHtml(name)}</td><td class="n">${stats}</td></tr>`;
-}  
+}
 
 function fileTable(state: ReadyState): string {
 
     const shown = state.files.slice(0, MAX_LISTED_FILES).map(fileRow).join('');
     const extra = state.files.length - MAX_LISTED_FILES;
-    const more = extra > 0 ? `<tr><td></td><td class="p">…and ${extra} more files</td><td></td></tr>` : ''; 
-    return `<table>${shown}${more}</table>`; 
+    const more = extra > 0 ? `<tr><td></td><td class="p">…and ${extra} more files</td><td></td></tr>` : '';
+    return `<table>${shown}${more}</table>`;
 }
 
 function renderReady(state: ReadyState): string {
-    const reasons = state.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('');  
+    const reasons = state.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('');
     return `
 <h1>Suggested commit message</h1>
 <p class="sub">${escapeHtml(state.repoName)} · ${state.files.length} staged ${state.files.length === 1 ? 'file' : 'files'} · <span class="add">+${state.totalAdditions}</span> <span class="del">-${state.totalDeletions}</span></p>
@@ -164,10 +164,10 @@ ${fileTable(state)}
 }
 
 function renderError(state: ErrorState): string {
-      const help = errorHelp(state.code); 
+      const help = errorHelp(state.code);
 
-    const steps=help.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('');
-      return `<h1>Better Commit Message</h1> 
+    const steps = help.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('');
+      return `<h1>Better Commit Message</h1>
 <div class="notice ${help.tone}" role="${help.tone === 'problem' ? 'alert' : 'status'}"><strong>${escapeHtml(help.title)}</strong><p>${escapeHtml(state.message)}</p><ol>${steps}</ol></div>
 <div class="row"><button class="btn" id="refresh" type="button">Refresh</button></div>
 <p class="foot">Read-only helper: it never commits, stages files or changes your history.</p>`;
@@ -175,19 +175,19 @@ function renderError(state: ErrorState): string {
 
 
 function renderBody(state: PanelState): string {
-    switch (state.kind) { 
+    switch (state.kind) {
         case 'loading':
             return '<h1>Better Commit Message</h1><p class="skeleton">Reading staged changes…</p>';
-       case 'error': 
+       case 'error':
             return renderError(state);
          case 'ready':
             return renderReady(state);
 
-    }  
+    }
 
 }
 
- export function renderPanelHtml(state: PanelState,  nonce: string, cspSource: string): string { 
+ export function renderPanelHtml(state: PanelState,  nonce: string, cspSource: string): string {
     const csp = `default-src 'none'; style-src 'nonce-${nonce}' ${cspSource}; script-src 'nonce-${nonce}';`;
     const script = state.kind === 'ready' ? `<script nonce="${nonce}">${SCRIPT}</script>` : state.kind === 'error' ? `<script nonce="${nonce}">${ERROR_SCRIPT}</script>` : '';
    return `<!DOCTYPE html>
@@ -200,4 +200,5 @@ function renderBody(state: PanelState): string {
 
     return randomBytes(16).toString('base64');
 }
+
 
