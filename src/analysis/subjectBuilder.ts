@@ -149,11 +149,11 @@ export function buildSubject(type: CommitType, files: readonly ClassifiedFile[],
       case 'fix': {
 
           const target = describeTarget(focus, summary.touchedSymbols.length > 0 ? summary.touchedSymbols : summary.addedSymbols);
-         return `fix issue in ${target}`;
+         return `correct ${target}`;
       }
         case 'perf': {
          const target = describeTarget(focus, summary.touchedSymbols.length > 0 ? summary.touchedSymbols : summary.addedSymbols);
-         return `improve performance of ${target}`; 
+         return `speed up ${target}`; 
 
       }
         case 'refactor': {

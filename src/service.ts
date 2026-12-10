@@ -43,7 +43,7 @@ export async function suggestForStagedChanges(request: SuggestRequest): Promise<
             throw new CommitHelperError('GIT_NOT_FOUND');
 
         }
-        const located = await locateRepository(runner,request.candidates);
+        const located = await locateRepository(runner,request.candidates ?? []);
         const changes  =  await collectStagedChanges(runner,  located.root, { 
 
             ...DEFAULT_COLLECT_OPTIONS,
