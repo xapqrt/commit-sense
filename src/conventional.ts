@@ -1,4 +1,4 @@
-import { COMMIT_TYPES,isCommitType, type CommitType } from './types';
+import { isCommitType, type CommitType } from './types';
 
 
 export interface ParsedHeader {
@@ -64,18 +64,17 @@ export function withType(message: string,type: CommitType): string {
     return lines.join('\n');
 }
 
-export interface ValidationIssue { 
-   severity: 'error' | 'warning';
+export interface ValidationIssue {
+    severity: 'error' | 'warning';
     message: string;
- }
+}
 
 
 export function validateMessage(message: string, maxHeaderLength = 72): ValidationIssue[] {
     const issues: ValidationIssue[] = [];
 
     const lines = message.split(/\r?\n/);
-      const header = lines[0] ?? '';
-
+    const header = lines[0] ?? '';
 
     if (header.trim() === '') {
         return [{ severity: 'error', message: 'The message is empty.' }];
@@ -84,36 +83,28 @@ export function validateMessage(message: string, maxHeaderLength = 72): Validati
     const parsed = parseHeader(header);
 
     if (parsed === undefined) {
-
         issues.push({ severity: 'error', message: 'The first line should look like "type(scope): subject".' });
     } else {
         if (!isCommitType(parsed.type)) {
-
-            issues.push({ severity: 'warning', message: `"${parsed.type}" is not one of: ${COMMIT_TYPES.join(', ')}.` });
+            issues.push({ severity: 'error', message: `"${parsed.type}" is not a known commit type.` });
         }
-       if (parsed.subject.trim() === '') {
+        if (parsed.subject.trim() === '') {
             issues.push({ severity: 'error', message: 'The subject after the colon is empty.' });
-         } else {
+        } else {
             if (/[.]$/.test(parsed.subject.trim())) {
-
-                issues.push({ severity: 'warning',message: 'Subject lines normally do not end with a period.' });
+                issues.push({ severity: 'warning', message: 'The subject should not end with a period.' });
             }
-
             if (/^[A-Z]/.test(parsed.subject)) {
-                issues.push({ severity: 'warning',  message: 'Subjects usually start with a lower-case verb.' });
+                issues.push({ severity: 'warning', message: 'The subject should not start with a capital letter.' });
             }
-
-
-          }  
+        }
     }
 
     if (header.length > maxHeaderLength) {
-        issues.push({ severity: 'warning', message: `The first line is ${header.length} characters; ${maxHeaderLength} or fewer is recommended.` });
+        issues.push({ severity: 'warning', message: `The header is ${header.length} characters, over the ${maxHeaderLength} limit.` });
     }
     if (lines.length > 1 && (lines[1] ?? '').trim() !== '') {
-        issues.push({ severity: 'warning', message: 'Leave a blank line between the subject and the body.' });
+        issues.push({ severity: 'warning', message: 'The second line should be blank to separate the body.' });
     }
-     return issues;
-
-  }
-
+    return issues;
+}
