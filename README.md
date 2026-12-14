@@ -1,5 +1,8 @@
 # Better Git Commit Message Helper
 
+![Better Commit Message demo](./demo.gif)
+
+
 A small VS Code extension that looks at your **staged** changes and suggests a
 short [Conventional Commits](https://www.conventionalcommits.org/) message.
 Tweak it, copy it, paste it into the Source Control message box. That is the
